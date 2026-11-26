@@ -77,7 +77,7 @@ class MultiUploadAndLimitTest extends TestCase
     {
         $admin = $this->getAdmin();
         $judul = 'Dokumentasi Multi Uji ' . uniqid();
-        $created = collect();
+        $created = null;
 
         try {
             $img1 = UploadedFile::fake()->image('gal1.jpg', 640, 480);
@@ -85,20 +85,53 @@ class MultiUploadAndLimitTest extends TestCase
 
             $this->actingAs($admin)->post(route('gallery.store'), [
                 'judul' => $judul,
-                'kategori' => 'universitas',
-                'deskripsi' => 'Uji multi upload galeri.',
+                'kategori' => 'humas',
+                'deskripsi' => '<p>Uji multi upload post galeri.</p>',
                 'foto' => [$img1, $img2],
             ])->assertRedirect(route('gallery.index'))
-                ->assertSessionHas('success', '2 foto galeri berhasil ditambahkan.');
+                ->assertSessionHas('success', 'Post galeri berhasil dipublikasikan dengan 2 foto dokumentasi.');
 
-            $created = Gallery::where('judul', 'like', $judul . '%')->get();
-            $this->assertCount(2, $created);
+            $created = Gallery::where('judul', $judul)->first();
+            $this->assertNotNull($created);
+            $this->assertCount(2, $created->all_foto_paths);
+
+            // Homepage & /galeri display the gallery post card
+            $this->get(route('homepage'))
+                ->assertStatus(200)
+                ->assertSee($judul)
+                ->assertSee('galeri-post-card', false)
+                ->assertSee('Baca Selengkapnya');
+
+            $this->get(route('homepage.galeri'))
+                ->assertStatus(200)
+                ->assertSee($judul)
+                ->assertSee('2 Foto');
+
+            // Detail page displays multi-photo album inside the post
+            $this->get(route('homepage.galeri.detail', $created->slug))
+                ->assertStatus(200)
+                ->assertSee($judul)
+                ->assertSee('Galeri Foto dalam Post Ini (2 Foto)');
+
+            // Admin sidebar places Galeri Dokumentasi right below Portal Layanan
+            $dashHtml = $this->actingAs($admin)->get(route('gallery.index'))->getContent();
+            $posPortal = strpos($dashHtml, '<span>Portal Layanan</span>');
+            $posGaleri = strpos($dashHtml, '<span>Galeri Dokumentasi</span>');
+            $posPmb = strpos($dashHtml, '<span>PMB</span>');
+            $this->assertNotFalse($posPortal);
+            $this->assertNotFalse($posGaleri);
+            $this->assertGreaterThan($posPortal, $posGaleri);
+            if ($posPmb !== false) {
+                $this->assertLessThan($posPmb, $posGaleri);
+            }
         } finally {
-            foreach ($created as $item) {
-                if ($item->url && Storage::disk('public')->exists($item->url)) {
-                    Storage::disk('public')->delete($item->url);
+            if ($created) {
+                foreach ($created->all_foto_paths as $path) {
+                    if ($path && Storage::disk('public')->exists($path)) {
+                        Storage::disk('public')->delete($path);
+                    }
                 }
-                $item->delete();
+                $created->delete();
             }
         }
     }

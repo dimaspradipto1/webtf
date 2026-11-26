@@ -24,11 +24,17 @@ class GalleryDataTable extends DataTable
             ->addIndexColumn()
             ->addColumn('DT_RowIndex', '')
             ->addColumn('foto', function ($gallery) {
-                if ($gallery->url) {
-                    return '<img src="'.asset('storage/'.$gallery->url).'"
-                                 alt="'.e($gallery->judul ?? 'Foto').'"
-                                 style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid #dee2e6"
-                                 loading="lazy">';
+                $cover = $gallery->cover_url;
+                $totalFoto = count($gallery->all_foto_paths);
+                if ($cover) {
+                    $badge = $totalFoto > 1
+                        ? '<span class="position-absolute bottom-0 end-0 badge bg-dark text-warning m-1" style="font-size:10px;">+'.$totalFoto.' Foto</span>'
+                        : '';
+
+                    return '<div class="position-relative d-inline-block">'
+                        .'<img src="'.$cover.'" alt="'.e($gallery->judul ?? 'Foto').'" style="width:76px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #dee2e6" loading="lazy">'
+                        .$badge
+                        .'</div>';
                 }
 
                 return '<span class="text-muted small">Tidak ada foto</span>';
@@ -96,7 +102,7 @@ class GalleryDataTable extends DataTable
      */
     public function query(Gallery $model): QueryBuilder
     {
-        return $model->newQuery()->select(['id', 'judul', 'kategori', 'deskripsi', 'url']);
+        return $model->newQuery()->latest('id');
     }
 
     /**

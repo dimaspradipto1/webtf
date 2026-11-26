@@ -103,46 +103,63 @@
                         @enderror
                     </div>
 
-                    {{-- Foto saat ini --}}
-                    @if ($gallery->url)
+                    {{-- Foto saat ini (mendukung multi-foto dalam 1 Post Galeri) --}}
+                    @php
+                        $existingPaths = $gallery->all_foto_paths;
+                        $existingUrls = $gallery->all_foto_urls;
+                    @endphp
+                    @if (count($existingPaths) > 0)
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Foto Saat Ini</label>
-                            <div>
-                                <img src="{{ asset('storage/' . $gallery->url) }}"
-                                     alt="{{ $gallery->judul ?? 'Foto' }}"
-                                     style="max-width:180px;max-height:180px;object-fit:cover;border-radius:8px;border:1px solid #dee2e6">
+                            <label class="form-label fw-semibold">Foto Dokumentasi Saat Ini ({{ count($existingPaths) }} Foto)</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                @foreach($existingPaths as $idx => $path)
+                                    <div class="border rounded-3 p-2 bg-light text-center" style="width: 135px;">
+                                        <img src="{{ $existingUrls[$idx] ?? asset('storage/' . $path) }}"
+                                             alt="{{ $gallery->judul ?? 'Foto' }}"
+                                             class="w-100 rounded-2 mb-1"
+                                             style="height:88px;object-fit:cover;border:1px solid #dee2e6">
+                                        @if($idx === 0)
+                                            <span class="badge bg-dark text-warning d-block mb-1" style="font-size:10px;">Foto Sampul</span>
+                                        @endif
+                                        <div class="form-check d-flex justify-content-center align-items-center gap-1 mb-0">
+                                            <input class="form-check-input" type="checkbox" name="hapus_foto[]" value="{{ $path }}" id="hapusGalFoto{{ $idx }}">
+                                            <label class="form-check-label small text-danger" for="hapusGalFoto{{ $idx }}">Hapus</label>
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
                     @endif
 
-                    {{-- Ganti Foto (nullable) --}}
+                    {{-- Tambah / Ganti Foto (nullable, bisa multi) --}}
                     <div class="mb-4">
                         <label for="foto" class="form-label fw-semibold">
-                            Ganti Foto
+                            Tambah Foto Dokumentasi Baru (Bisa Pilih Lebih dari Satu)
                             <span class="badge bg-secondary fw-normal ms-1" style="font-size:10px">Opsional</span>
                         </label>
                         <input type="file"
                                id="foto"
-                               name="foto"
+                               name="foto[]"
+                               multiple
                                data-max-mb="20"
-                               class="form-control @error('foto') is-invalid @enderror"
+                               class="form-control @error('foto') is-invalid @enderror @error('foto.*') is-invalid @enderror"
                                accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.JPG,.JPEG,.PNG,.WEBP"
                                onchange="previewFoto(this)">
                         <div class="form-text">
                             <i class="bi bi-info-circle me-1"></i>
-                            Kosongkan jika tidak ingin mengganti foto. Format: JPG, JPEG, PNG, WebP. Maks: 20 MB.
+                            Kosongkan jika tidak ingin menambah foto. Format: JPG, JPEG, PNG, WebP. Bisa pilih banyak foto sekaligus, maks. 20 MB per file.
                         </div>
                         @error('foto')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                        @error('foto.*')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
 
                         {{-- Preview foto baru --}}
                         <div id="previewWrap" class="mt-3 d-none">
-                            <p class="small text-muted mb-1">Preview foto baru:</p>
-                            <img id="previewImg"
-                                 src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                                 alt="Preview"
-                                 style="max-width:180px;max-height:180px;object-fit:cover;border-radius:8px;border:2px solid #0d6efd">
+                            <p class="small text-muted mb-1">Preview foto baru (<span id="previewCount">0</span> foto):</p>
+                            <div id="previewGrid" class="d-flex flex-wrap gap-2"></div>
                         </div>
                     </div>
 
@@ -167,14 +184,24 @@
 <script>
     function previewFoto(input) {
         const wrap = document.getElementById('previewWrap');
-        const img  = document.getElementById('previewImg');
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                img.src = e.target.result;
-                wrap.classList.remove('d-none');
-            };
-            reader.readAsDataURL(input.files[0]);
+        const grid = document.getElementById('previewGrid');
+        const count = document.getElementById('previewCount');
+        if (!grid || !wrap) return;
+        grid.innerHTML = '';
+        if (input.files && input.files.length > 0) {
+            if (count) count.textContent = input.files.length;
+            Array.from(input.files).forEach(function (file) {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.alt = file.name;
+                img.style.width = '110px';
+                img.style.height = '85px';
+                img.style.objectFit = 'cover';
+                img.style.borderRadius = '8px';
+                img.style.border = '2px solid #0d6efd';
+                grid.appendChild(img);
+            });
+            wrap.classList.remove('d-none');
         } else {
             wrap.classList.add('d-none');
         }

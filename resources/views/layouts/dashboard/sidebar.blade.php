@@ -215,6 +215,25 @@
             </ul>
           </li>
 
+          <!-- 6b. GALERI DOKUMENTASI (Post Galeri - Di Bawah Portal Layanan) -->
+          <li class="nav-item">
+            <a class="nav-link {{ Route::is('gallery.*') ? '' : 'collapsed' }}" data-bs-target="#galeri-post-nav" data-bs-toggle="collapse" href="#">
+              <i class="bi bi-images"></i><span>Galeri Dokumentasi</span><i class="bi bi-chevron-down ms-auto"></i>
+            </a>
+            <ul id="galeri-post-nav" class="nav-content collapse {{ Route::is('gallery.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+              <li>
+                <a href="{{ route('gallery.index') }}" class="{{ Route::is('gallery.index') || Route::is('gallery.edit') ? 'active' : '' }}">
+                  <i class="bi bi-circle"></i><span>Daftar Post Galeri</span>
+                </a>
+              </li>
+              <li>
+                <a href="{{ route('gallery.create') }}" class="{{ Route::is('gallery.create') ? 'active' : '' }}">
+                  <i class="bi bi-circle"></i><span>Tulis Post Galeri</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+
           <!-- 7. PMB (Penerimaan Mahasiswa Baru - Dropdown Sendiri) -->
           <li class="nav-item">
             <a class="nav-link {{ $isPmbNavActive ? '' : 'collapsed' }}" data-bs-target="#pmb-nav" data-bs-toggle="collapse" href="#">
@@ -247,12 +266,12 @@
           @endif
 
           @if($isAdmin || $isPenulis)
-          <!-- 7. Informasi (Berita, Galeri, FAQ) -->
+          <!-- 7. Informasi (Berita & FAQ) -->
           <li class="nav-item">
-              <a class="nav-link {{ Route::is('news.*') || Route::is('gallery.*') || Route::is('faq.*') ? '' : 'collapsed' }}" data-bs-target="#informasi-nav" data-bs-toggle="collapse" href="#">
-                  <i class="bi bi-newspaper"></i><span>Informasi & Galeri</span><i class="bi bi-chevron-down ms-auto"></i>
+              <a class="nav-link {{ Route::is('news.*') || Route::is('faq.*') ? '' : 'collapsed' }}" data-bs-target="#informasi-nav" data-bs-toggle="collapse" href="#">
+                  <i class="bi bi-newspaper"></i><span>Berita & Informasi</span><i class="bi bi-chevron-down ms-auto"></i>
               </a>
-              <ul id="informasi-nav" class="nav-content collapse {{ Route::is('news.*') || Route::is('gallery.*') || Route::is('faq.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+              <ul id="informasi-nav" class="nav-content collapse {{ Route::is('news.*') || Route::is('faq.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
                   <li>
                       <a href="{{ route('news.index') }}" class="{{ Route::is('news.index') ? 'active' : '' }}">
                           <i class="bi bi-circle"></i><span>Berita & Undangan</span>
@@ -264,11 +283,6 @@
                       </a>
                   </li>
                   @if($isAdmin)
-                  <li>
-                      <a href="{{ route('gallery.index') }}" class="{{ Route::is('gallery.*') ? 'active' : '' }}">
-                          <i class="bi bi-circle"></i><span>Galeri Dokumentasi</span>
-                      </a>
-                  </li>
                   <li>
                       <a href="{{ route('faq.index') }}" class="{{ Route::is('faq.*') ? 'active' : '' }}">
                           <i class="bi bi-circle"></i><span>FAQ Informasi</span>

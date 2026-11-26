@@ -108,9 +108,8 @@ class FrontendController extends Controller
             ->take(5)
             ->get();
         $faqs = Faq::take(6)->get();
-        $galleries = Gallery::where(function ($q) {
-            $q->where('kategori', 'universitas')->orWhereNull('kategori');
-        })->latest()->take(6)->get();
+        Gallery::ensureColumns();
+        $galleries = Gallery::latest('id')->take(6)->get();
         $prestasis = Prestasi::where('is_active', true)->orderBy('urutan')->latest('id')->take(6)->get();
         $organisasis = OrganisasiMahasiswa::where('is_active', true)->orderBy('urutan')->get();
         $organisasiSetting = OrganisasiMahasiswaSetting::first();
@@ -425,32 +424,35 @@ class FrontendController extends Controller
 
     public function galeri(Request $request, $kategori = null)
     {
-        // Jika ada query param ?kategori=humas, redirect 301 ke URL slug /galeri/humas
-        if ($request->has('kategori') && empty($kategori)) {
-            $cat = $request->query('kategori');
-            if (in_array($cat, ['humas', 'universitas'])) {
-                return redirect()->route('homepage.galeri.'.$cat, [], 301);
+        Gallery::ensureColumns();
+
+        $kategori = $kategori ?? $request->query('kategori');
+        $search = trim((string) ($request->query('q') ?? $request->query('search') ?? ''));
+
+        $query = Gallery::query();
+
+        if (!empty($kategori) && $kategori !== 'all') {
+            if ($kategori === 'universitas') {
+                $query->where(function ($q) {
+                    $q->where('kategori', 'universitas')->orWhereNull('kategori');
+                });
+            } else {
+                $query->where('kategori', $kategori);
             }
         }
 
-        $kategori = $kategori ?? $request->query('kategori');
-
-        $query = Gallery::query();
-        if ($kategori === 'humas') {
-            $query->where('kategori', 'humas');
-        } else {
-            // Default untuk /galeri atau /galeri/universitas: khusus galeri universitas
-            $query->where(function ($q) {
-                $q->where('kategori', 'universitas')->orWhereNull('kategori');
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                    ->orWhere('deskripsi', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%");
             });
-            $kategori = 'universitas';
         }
 
-        $galleries = $query->latest()->paginate(12)->withPath(
-            $kategori === 'humas' ? url('/galeri/humas') : url('/galeri')
-        );
+        $galleries = $query->latest('id')->paginate(12)->withQueryString();
+        $galleryCategories = \App\Models\Category::getOptions('galeri');
 
-        return view('layouts.frontend.galeri', compact('galleries', 'kategori'));
+        return view('layouts.frontend.galeri', compact('galleries', 'kategori', 'search', 'galleryCategories'));
     }
 
     public function galeriHumas(Request $request)

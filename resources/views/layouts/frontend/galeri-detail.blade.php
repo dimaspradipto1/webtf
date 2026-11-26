@@ -51,16 +51,40 @@
       <!-- Kolom Kiri: Foto Utama & Deskripsi Rinci (col-lg-8) -->
       <div class="col-lg-8" data-aos="fade-up">
         
-        <!-- Foto Dokumentasi Utama -->
-        @if(!empty($gallery->url))
-          <div class="mb-4 text-center position-relative rounded-4 overflow-hidden shadow-sm border bg-white" style="background: #000;">
-            <img src="{{ asset('storage/' . $gallery->url) }}" alt="{{ $gallery->judul ?? 'Dokumentasi UIS' }}" class="galeri-img-main img-fluid">
-            <a href="{{ asset('storage/' . $gallery->url) }}" target="_blank" class="btn btn-sm btn-dark position-absolute bottom-0 end-0 m-3 rounded-pill px-3 shadow" style="font-size: 12px; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2);">
+        <!-- Foto Dokumentasi Utama & Album Multi-Foto -->
+        @php
+          $allUrls = $gallery->all_foto_urls;
+          $coverUrl = $allUrls[0] ?? null;
+        @endphp
+        @if($coverUrl)
+          <div class="mb-3 text-center position-relative rounded-4 overflow-hidden shadow-sm border bg-white" style="background: #0f172a;">
+            <img id="mainGaleriDetailImg" src="{{ $coverUrl }}" alt="{{ $gallery->judul ?? 'Dokumentasi UIS' }}" class="galeri-img-main img-fluid" style="max-height: 520px; width: 100%; object-fit: contain;">
+            <a id="mainGaleriFullLink" href="{{ $coverUrl }}" target="_blank" class="btn btn-sm btn-dark position-absolute bottom-0 end-0 m-3 rounded-pill px-3 shadow" style="font-size: 12px; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2);">
               <i class="bi bi-arrows-fullscreen me-1"></i> Buka Ukuran Penuh
             </a>
           </div>
+
+          @if(count($allUrls) > 1)
+            <div class="bg-white p-3 rounded-4 shadow-sm border mb-4">
+              <div class="small fw-bold text-dark mb-2">
+                <i class="bi bi-images text-warning me-1"></i> Galeri Foto dalam Post Ini ({{ count($allUrls) }} Foto) — Klik foto untuk memperbesar:
+              </div>
+              <div class="row g-2">
+                @foreach($allUrls as $idx => $imgUrl)
+                  <div class="col-4 col-sm-3 col-md-2">
+                    <button type="button"
+                            class="p-0 border rounded-3 overflow-hidden w-100 bg-light galeri-thumb-btn"
+                            style="aspect-ratio: 4/3; cursor: pointer;"
+                            onclick="document.getElementById('mainGaleriDetailImg').src='{{ $imgUrl }}'; document.getElementById('mainGaleriFullLink').href='{{ $imgUrl }}';">
+                      <img src="{{ $imgUrl }}" alt="Foto {{ $idx + 1 }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </button>
+                  </div>
+                @endforeach
+              </div>
+            </div>
+          @endif
         @else
-          <div class="p-5 rounded-4 text-center text-white mb-4 shadow-sm" style="background: #000000;">
+          <div class="p-5 rounded-4 text-center text-white mb-4 shadow-sm" style="background: #0f172a;">
             <i class="bi bi-camera-fill" style="font-size: 64px; color: #f9dc4b;"></i>
             <h4 class="fw-bold mt-2 mb-0">{{ $isHumas ? 'Dokumentasi Humas UIS' : 'Dokumentasi Teknik Informatika' }}</h4>
           </div>
@@ -69,16 +93,20 @@
         <!-- Card Deskripsi Lengkap -->
         <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border mb-4">
           <div class="d-flex align-items-center gap-2 mb-3">
-            <div style="width: 38px; height: 38px; border-radius: 10px; background: {{ $isHumas ? '#eaf7ee' : '#f3e8ff' }}; color: {{ $isHumas ? '#000000' : 'var(--uis-purple)' }}; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-              <i class="bi bi-info-circle-fill"></i>
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: #fef9c3; color: #000000; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+              <i class="bi bi-file-earmark-richtext-fill"></i>
             </div>
-            <h3 class="fw-bold mb-0 text-dark" style="font-size: 21px;">Keterangan & Informasi Kegiatan</h3>
+            <h3 class="fw-bold mb-0 text-dark" style="font-size: 21px;"> Isi Post & Keterangan Kegiatan</h3>
           </div>
-          <div class="divider-line mb-4" style="{{ $isHumas ? 'background: #000000;' : '' }}"></div>
+          <div class="divider-line mb-4" style="background: #f9dc4b;"></div>
 
           @if(!empty($gallery->deskripsi))
             <div class="article-content" style="line-height: 1.85; font-size: 15.5px; color: #334155;">
-              {!! nl2br(e($gallery->deskripsi)) !!}
+              @if(strip_tags($gallery->deskripsi) !== $gallery->deskripsi)
+                {!! $gallery->deskripsi !!}
+              @else
+                {!! nl2br(e($gallery->deskripsi)) !!}
+              @endif
             </div>
           @else
             <p class="text-muted mb-0">

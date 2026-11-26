@@ -17,6 +17,8 @@ class GalleryRequest extends FormRequest
             'judul' => ['nullable', 'string', 'max:255'],
             'kategori' => ['required', 'string', 'max:100'],
             'deskripsi' => ['nullable', 'string'],
+            'hapus_foto' => ['nullable', 'array'],
+            'hapus_foto.*' => ['string'],
         ];
 
         $isArrayFoto = is_array($this->file('foto'));
