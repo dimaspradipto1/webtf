@@ -114,8 +114,8 @@
                                multiple
                                data-max-mb="20"
                                class="form-control @error('foto') is-invalid @enderror @error('foto.*') is-invalid @enderror"
-                               accept="image/jpg,image/jpeg,image/png,image/webp"
-                               onchange="previewFoto(this)">
+                               accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.JPG,.JPEG,.PNG,.WEBP"
+                               onchange="window.previewFoto && window.previewFoto(this)">
                         <div class="form-text">Format: JPG, JPEG, PNG, WebP. Bisa pilih banyak foto sekaligus, maks. 20 MB per file.</div>
                         @error('foto')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -130,6 +130,44 @@
                             <div id="previewGrid" class="d-flex flex-wrap gap-2"></div>
                         </div>
                     </div>
+
+                    <script>
+                        window.previewFoto = function (input) {
+                            const wrap = document.getElementById('previewWrap');
+                            const grid = document.getElementById('previewGrid');
+                            const count = document.getElementById('previewCount');
+                            if (!grid || !wrap) return;
+                            grid.innerHTML = '';
+                            if (input.files && input.files.length > 0) {
+                                if (count) count.textContent = input.files.length;
+                                Array.from(input.files).forEach(function (file) {
+                                    const box = document.createElement('div');
+                                    box.className = 'border rounded-3 p-1 bg-light text-center';
+                                    box.style.width = '116px';
+
+                                    const img = document.createElement('img');
+                                    img.src = URL.createObjectURL(file);
+                                    img.alt = file.name;
+                                    img.style.width = '106px';
+                                    img.style.height = '84px';
+                                    img.style.objectFit = 'cover';
+                                    img.style.borderRadius = '6px';
+
+                                    const cap = document.createElement('div');
+                                    cap.className = 'text-truncate small text-muted mt-1';
+                                    cap.style.fontSize = '10.5px';
+                                    cap.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+
+                                    box.appendChild(img);
+                                    box.appendChild(cap);
+                                    grid.appendChild(box);
+                                });
+                                wrap.classList.remove('d-none');
+                            } else {
+                                wrap.classList.add('d-none');
+                            }
+                        };
+                    </script>
 
                     {{-- Tombol --}}
                     <div class="d-flex gap-2">
@@ -147,36 +185,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function previewFoto(input) {
-        const wrap = document.getElementById('previewWrap');
-        const grid = document.getElementById('previewGrid');
-        const count = document.getElementById('previewCount');
-        if (!grid) return;
-        grid.innerHTML = '';
-        if (input.files && input.files.length > 0) {
-            if (count) count.textContent = input.files.length;
-            Array.from(input.files).forEach(function (file) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const img = document.createElement('img');
-                    img.src = e.target.result;
-                    img.alt = file.name;
-                    img.style.width = '110px';
-                    img.style.height = '110px';
-                    img.style.objectFit = 'cover';
-                    img.style.borderRadius = '8px';
-                    img.style.border = '1px solid #dee2e6';
-                    grid.appendChild(img);
-                };
-                reader.readAsDataURL(file);
-            });
-            wrap.classList.remove('d-none');
-        } else {
-            wrap.classList.add('d-none');
-        }
-    }
-</script>
-@endpush

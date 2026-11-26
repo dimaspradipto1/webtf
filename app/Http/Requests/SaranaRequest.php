@@ -41,10 +41,14 @@ class SaranaRequest extends FormRequest
         return [
             'icon.required' => 'Icon Bootstrap wajib diisi.',
             'nama.required' => 'Nama sarana / laboratorium wajib diisi.',
-            'foto.image' => 'Foto ruangan harus berupa file gambar.',
-            'foto.max' => 'Ukuran foto ruangan maksimal 20 MB.',
-            'foto.*.image' => 'Setiap foto ruangan harus berupa file gambar (JPG, PNG, WEBP).',
-            'foto.*.max' => 'Ukuran setiap foto ruangan maksimal 20 MB.',
+            'foto.image' => 'Peringatan: Foto ruangan harus berupa file gambar (JPG, PNG, WEBP).',
+            'foto.mimes' => 'Peringatan: Format foto ruangan tidak sesuai ketentuan (gunakan JPG, PNG, atau WEBP).',
+            'foto.max' => 'Peringatan: Ukuran foto ruangan melebihi ketentuan maksimal 20 MB.',
+            'foto.uploaded' => 'Peringatan: Foto ruangan gagal diunggah karena ukuran file melebihi batas ketentuan (Maks. 20 MB).',
+            'foto.*.image' => 'Peringatan: Setiap foto ruangan harus berupa file gambar (JPG, PNG, WEBP).',
+            'foto.*.mimes' => 'Peringatan: Format foto ruangan tidak sesuai ketentuan (gunakan JPG, PNG, atau WEBP).',
+            'foto.*.max' => 'Peringatan: Ukuran setiap foto ruangan melebihi ketentuan maksimal 20 MB.',
+            'foto.*.uploaded' => 'Peringatan: Foto ruangan gagal diunggah karena ukuran file melebihi batas ketentuan (Maks. 20 MB).',
         ];
     }
 }

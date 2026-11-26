@@ -118,7 +118,7 @@
                                name="foto[]"
                                multiple
                                data-max-mb="20"
-                               accept="image/jpeg,image/png,image/webp"
+                               accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.JPG,.JPEG,.PNG,.WEBP"
                                class="form-control @error('foto') is-invalid @enderror @error('foto.*') is-invalid @enderror"
                                onchange="previewSaranaPhotos(this)">
                         <div class="form-text">Kosongkan jika tidak ingin menambah foto. Format JPG/PNG/WEBP, bisa pilih lebih dari satu foto sekaligus, maksimal 20 MB per file.</div>

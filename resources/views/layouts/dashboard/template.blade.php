@@ -866,50 +866,223 @@
             }
         });
 
-        // Validasi client-side global: Maksimal 20 MB (default) untuk upload file & gambar di semua form
-        $(document).on('change', 'input[type="file"]', function () {
-            const files = this.files;
+        // Validasi client-side global & kompresi pintar: Maksimal 20 MB (default) untuk upload file & gambar di semua form
+        function showUploadWarningPopup(title, htmlMessage, plainMessage, inputEl) {
+            if (inputEl) {
+                inputEl.classList.add('is-invalid');
+                let warnBox = inputEl.parentElement ? inputEl.parentElement.querySelector('.uis-upload-warning') : null;
+                if (!warnBox && inputEl.parentElement) {
+                    warnBox = document.createElement('div');
+                    warnBox.className = 'uis-upload-warning alert alert-danger d-flex align-items-center gap-2 py-2 px-3 mt-2 mb-0 small fw-semibold';
+                    warnBox.style.borderRadius = '10px';
+                    inputEl.parentElement.appendChild(warnBox);
+                }
+                if (warnBox) {
+                    warnBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill text-danger fs-6"></i><div>' + htmlMessage + '</div>';
+                    warnBox.classList.remove('d-none');
+                }
+            }
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: title,
+                    html: htmlMessage,
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#000000',
+                    customClass: {
+                        popup: 'rounded-4 shadow-lg border-0',
+                        confirmButton: 'px-4 py-2 rounded-3 fw-semibold'
+                    }
+                });
+            } else {
+                alert(plainMessage);
+            }
+        }
+
+        function resetFilePreviews(inputEl) {
+            const form = inputEl.closest('form') || document;
+            ['#previewWrap', '#logoPreviewWrap', '#thumbnailPreviewWrap'].forEach(function (sel) {
+                const el = form.querySelector(sel);
+                if (el) el.classList.add('d-none');
+            });
+            ['#previewGrid', '#saranaFotoPreview'].forEach(function (sel) {
+                const el = form.querySelector(sel);
+                if (el) el.innerHTML = '';
+            });
+        }
+
+        function compressLargeImageFile(file) {
+            return new Promise(function (resolve) {
+                // Hanya kompres gambar raster (JPG/PNG/WEBP) yang berukuran > 1.5 MB agar selalu lolos batas upload server hosting
+                const isRaster = /^image\/(jpe?g|png|webp)$/i.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name);
+                if (!isRaster || file.size <= 1.5 * 1024 * 1024 || typeof DataTransfer === 'undefined') {
+                    resolve(file);
+                    return;
+                }
+
+                const img = new Image();
+                const objUrl = URL.createObjectURL(file);
+                img.onload = function () {
+                    URL.revokeObjectURL(objUrl);
+                    try {
+                        const maxDim = 2200;
+                        let w = img.naturalWidth || img.width;
+                        let h = img.naturalHeight || img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        const outType = /^image\/png$/i.test(file.type) ? 'image/webp' : 'image/jpeg';
+                        const outExt = outType === 'image/webp' ? '.webp' : '.jpg';
+                        const baseName = file.name.replace(/\.[^.]+$/, '');
+
+                        canvas.toBlob(function (blob) {
+                            if (!blob || blob.size >= file.size) {
+                                resolve(file);
+                                return;
+                            }
+                            const optimizedFile = new File([blob], baseName + outExt, {
+                                type: outType,
+                                lastModified: Date.now()
+                            });
+                            resolve(optimizedFile);
+                        }, outType, 0.86);
+                    } catch (err) {
+                        resolve(file);
+                    }
+                };
+                img.onerror = function () {
+                    URL.revokeObjectURL(objUrl);
+                    resolve(file);
+                };
+                img.src = objUrl;
+            });
+        }
+
+        // Gunakan capturing listener (true) agar berjalan SEBELUM inline onchange="previewFoto(this)"
+        document.addEventListener('change', function (e) {
+            const input = e.target;
+            if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+            if (input.dataset.uisCompressing === '1') return;
+
+            // Bersihkan state error lama saat user memilih file baru
+            input.classList.remove('is-invalid');
+            if (input.parentElement) {
+                input.parentElement.querySelectorAll('.invalid-feedback').forEach(function (el) {
+                    el.classList.add('d-none');
+                });
+                const oldWarn = input.parentElement.querySelector('.uis-upload-warning');
+                if (oldWarn) oldWarn.classList.add('d-none');
+            }
+
+            const files = input.files;
             if (!files || files.length === 0) return;
 
-            const customMaxMb = parseFloat(this.getAttribute('data-max-mb') || '20');
+            const customMaxMb = parseFloat(input.getAttribute('data-max-mb') || '20');
             const maxMb = (!isNaN(customMaxMb) && customMaxMb > 0) ? customMaxMb : 20;
             const maxBytes = maxMb * 1024 * 1024;
+            const acceptAttr = (input.getAttribute('accept') || '').toLowerCase();
+            const expectsImageOnly = acceptAttr.includes('image') && !acceptAttr.includes('pdf') && !acceptAttr.includes('doc') && !acceptAttr.includes('xls');
 
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
+                const isImg = (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|svg|gif)$/i.test(file.name);
+
+                if (expectsImageOnly && !isImg) {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    input.value = '';
+                    resetFilePreviews(input);
+                    showUploadWarningPopup(
+                        'Format File Tidak Sesuai Ketentuan!',
+                        `File <strong>${file.name}</strong> bukan format gambar yang didukung.<br>Silakan unggah file gambar sesuai ketentuan (<strong>JPG, JPEG, PNG, atau WEBP</strong>).`,
+                        `Peringatan: File "${file.name}" bukan format gambar yang didukung. Gunakan JPG, JPEG, PNG, atau WEBP.`,
+                        input
+                    );
+                    return;
+                }
 
                 if (file.size > maxBytes) {
                     const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Ukuran File Terlalu Besar',
-                            html: `File <strong>${file.name}</strong> berukuran <strong>${fileSizeMB} MB</strong>.<br>Maksimal ukuran file yang diperbolehkan adalah <strong>${maxMb} MB</strong>.`,
-                            confirmButtonColor: '#000000',
-                            customClass: {
-                                popup: 'rounded-4 shadow-lg border-0',
-                                confirmButton: 'px-4 py-2 rounded-3 fw-semibold'
-                            }
-                        });
-                    } else {
-                        alert(`File "${file.name}" berukuran ${fileSizeMB} MB. Maksimal ukuran file adalah ${maxMb} MB.`);
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    input.value = '';
+                    resetFilePreviews(input);
+                    showUploadWarningPopup(
+                        'Ukuran File Melebihi Ketentuan!',
+                        `File <strong>${file.name}</strong> berukuran <strong>${fileSizeMB} MB</strong>.<br>Batas maksimal ukuran file yang diperbolehkan adalah <strong>${maxMb} MB</strong>.`,
+                        `Peringatan: File "${file.name}" berukuran ${fileSizeMB} MB. Maksimal ukuran file adalah ${maxMb} MB.`,
+                        input
+                    );
+                    return;
+                }
+            }
+
+            // Jika ada foto valid berukuran > 1.5 MB (misal foto kamera DSLR 4-19 MB), optimalkan otomatis agar upload ke server cepat & anti gagal
+            const needsCompression = Array.from(files).some(function (f) {
+                return f.size > 1.5 * 1024 * 1024 && (/\.(jpe?g|png|webp)$/i.test(f.name) || /^image\/(jpe?g|png|webp)$/i.test(f.type));
+            });
+
+            if (needsCompression && typeof DataTransfer !== 'undefined') {
+                const form = input.closest('form');
+                const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+                const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses Foto...';
+                }
+
+                Promise.all(Array.from(files).map(compressLargeImageFile)).then(function (optimizedFiles) {
+                    try {
+                        const dt = new DataTransfer();
+                        optimizedFiles.forEach(function (f) { dt.items.add(f); });
+                        input.dataset.uisCompressing = '1';
+                        input.files = dt.files;
+                        delete input.dataset.uisCompressing;
+                    } catch (err) {}
+                }).finally(function () {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = origBtnHtml;
                     }
+                });
+            }
+        }, true);
 
-                    // Reset input file
-                    $(this).val('');
-
-                    // Reset preview jika ada di halaman
-                    const $form = $(this).closest('form');
-                    $form.find('#previewWrap').addClass('d-none');
-                    $form.find('#previewImg').attr('src', '');
-                    $form.find('#previewDim').text('');
-                    $form.find('#logoPreviewWrap').addClass('d-none');
-                    $form.find('#currentLogoPreview').addClass('d-none');
-
-                    break;
+        @if((isset($errors) && $errors->any()) || session('upload_warning'))
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Swal !== 'undefined') {
+                const errList = @json(isset($errors) ? $errors->all() : []);
+                const warnSingle = @json(session('upload_warning'));
+                const messages = errList.length > 0 ? errList : (warnSingle ? [warnSingle] : []);
+                if (messages.length > 0) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Peringatan Validasi / Upload',
+                        html: '<div class="text-start small"><ul class="mb-0 ps-3">' + messages.map(function (m) { return '<li class="mb-1">' + m + '</li>'; }).join('') + '</ul></div>',
+                        confirmButtonText: 'Perbaiki',
+                        confirmButtonColor: '#000000',
+                        customClass: {
+                            popup: 'rounded-4 shadow-lg border-0',
+                            confirmButton: 'px-4 py-2 rounded-3 fw-semibold'
+                        }
+                    });
                 }
             }
         });
+        @endif
     </script>
 
     @stack('scripts')

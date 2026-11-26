@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 class DecodeSafeContentMiddleware
 {
     /**
-     * Decode any input field starting with B64_SAFE: to prevent LiteSpeed Web Server / ModSecurity 403 Forbidden.
+     * Decode any input field starting with B64_SAFE: to prevent LiteSpeed Web Server / ModSecurity 403 Forbidden,
+     * and intercept PHP-level file upload size errors (UPLOAD_ERR_INI_SIZE / UPLOAD_ERR_FORM_SIZE) with a clear warning.
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -27,25 +28,61 @@ class DecodeSafeContentMiddleware
             if (!empty($toMerge)) {
                 $request->merge($toMerge);
             }
+
+            // Cek apakah ada file yang ditolak oleh PHP karena melebihi batas ukuran (UPLOAD_ERR_INI_SIZE / UPLOAD_ERR_FORM_SIZE)
+            $oversizedErrors = $this->detectOversizedPhpUploads();
+            if (!empty($oversizedErrors)) {
+                $firstMsg = reset($oversizedErrors);
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'message' => $firstMsg,
+                        'errors' => $oversizedErrors,
+                    ], 422);
+                }
+
+                return back()
+                    ->withInput($request->except(['password', 'password_confirmation']))
+                    ->withErrors($oversizedErrors)
+                    ->with('upload_warning', $firstMsg);
+            }
         }
 
         return $next($request);
     }
 
-    protected function decodeArray(array $data): array
+    /**
+     * Deteksi file di $_FILES maupun $request->allFiles() yang gagal diunggah karena melebihi batas ukuran.
+     */
+    protected function detectOversizedPhpUploads(): array
     {
-        foreach ($data as $key => $value) {
-            if (is_array($value)) {
-                $data[$key] = $this->decodeArray($value);
-            } elseif (is_string($value) && str_starts_with($value, 'B64_SAFE:')) {
-                $b64 = substr($value, 9);
-                $decoded = base64_decode($b64, true);
-                if ($decoded !== false) {
-                    $data[$key] = $decoded;
+        $errors = [];
+        if (empty($_FILES) || !is_array($_FILES)) {
+            return $errors;
+        }
+
+        foreach ($_FILES as $field => $info) {
+            if (!is_array($info) || !isset($info['error'])) {
+                continue;
+            }
+
+            if (is_array($info['error'])) {
+                foreach ($info['error'] as $idx => $errCode) {
+                    if (in_array((int) $errCode, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+                        $name = $info['name'][$idx] ?? ('File #' . ((int) $idx + 1));
+                        $msg = "Peringatan: Ukuran file \"{$name}\" melebihi batas maksimal ketentuan upload (Maks. 20 MB). Silakan pilih file dengan ukuran lebih kecil.";
+                        $errors[$field] = $msg;
+                        $errors["{$field}.{$idx}"] = $msg;
+                    }
+                }
+            } else {
+                $errCode = (int) $info['error'];
+                if (in_array($errCode, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+                    $name = $info['name'] ?? $field;
+                    $errors[$field] = "Peringatan: Ukuran file \"{$name}\" melebihi batas maksimal ketentuan upload (Maks. 20 MB). Silakan pilih file dengan ukuran lebih kecil.";
                 }
             }
         }
 
-        return $data;
+        return $errors;
     }
 }

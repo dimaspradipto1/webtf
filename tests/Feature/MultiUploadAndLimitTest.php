@@ -110,7 +110,67 @@ class MultiUploadAndLimitTest extends TestCase
         $this->actingAs($admin)->get(route('sarana.create'))
             ->assertStatus(200)
             ->assertSee("data-max-mb=\"20\"", false)
-            ->assertSee("parseFloat(this.getAttribute('data-max-mb') || '20')", false)
+            ->assertSee("parseFloat(input.getAttribute('data-max-mb') || '20')", false)
+            ->assertSee('Ukuran File Melebihi Ketentuan!')
             ->assertDontSee('2 * 1024 * 1024');
+    }
+
+    public function test_oversized_or_invalid_format_upload_returns_clear_warning_error(): void
+    {
+        $admin = $this->getAdmin();
+
+        // 1. File > 20 MB (21,500 KB) rejected with clear warning message
+        $oversized = UploadedFile::fake()->create('DSC04116.JPG', 21500, 'image/jpeg');
+
+        $res = $this->actingAs($admin)
+            ->from(route('gallery.create'))
+            ->post(route('gallery.store'), [
+                'judul' => 'Uji Foto Terlalu Besar',
+                'kategori' => 'humas',
+                'foto' => [$oversized],
+            ]);
+
+        $res->assertRedirect(route('gallery.create'));
+        $res->assertSessionHasErrors([
+            'foto.0' => 'Peringatan: Ukuran gambar melebihi ketentuan maksimal 20 MB per file.',
+        ]);
+
+        // 2. Non-image file (.pdf) rejected with clear format warning message
+        $wrongFormat = UploadedFile::fake()->create('dokumen.pdf', 500, 'application/pdf');
+
+        $resFormat = $this->actingAs($admin)
+            ->from(route('gallery.create'))
+            ->post(route('gallery.store'), [
+                'judul' => 'Uji Format Salah',
+                'kategori' => 'humas',
+                'foto' => [$wrongFormat],
+            ]);
+
+        $resFormat->assertRedirect(route('gallery.create'));
+        $resFormat->assertSessionHasErrors('foto.0');
+
+        // 3. Simulated PHP-level UPLOAD_ERR_INI_SIZE in $_FILES is intercepted by DecodeSafeContentMiddleware
+        $_FILES['foto'] = [
+            'name' => ['DSC04116.JPG'],
+            'type' => [''],
+            'tmp_name' => [''],
+            'error' => [UPLOAD_ERR_INI_SIZE],
+            'size' => [0],
+        ];
+
+        try {
+            $resIni = $this->actingAs($admin)
+                ->from(route('gallery.create'))
+                ->post(route('gallery.store'), [
+                    'judul' => 'PKKMB UIS 2023',
+                    'kategori' => 'humas',
+                ]);
+
+            $resIni->assertRedirect(route('gallery.create'));
+            $resIni->assertSessionHas('upload_warning');
+            $resIni->assertSessionHasErrors('foto');
+        } finally {
+            $_FILES = [];
+        }
     }
 }

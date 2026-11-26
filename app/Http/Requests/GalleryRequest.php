@@ -44,12 +44,15 @@ class GalleryRequest extends FormRequest
     {
         return [
             'foto.required' => 'Foto wajib diunggah.',
-            'foto.image' => 'File harus berupa gambar.',
-            'foto.mimes' => 'Format gambar harus jpeg, png, jpg, gif, svg, atau webp.',
-            'foto.max' => 'Ukuran gambar maksimal 20 MB.',
-            'foto.*.image' => 'Setiap file harus berupa gambar.',
-            'foto.*.mimes' => 'Format gambar harus jpeg, png, jpg, gif, svg, atau webp.',
-            'foto.*.max' => 'Ukuran setiap gambar maksimal 20 MB.',
+            'foto.image' => 'Peringatan: File yang diunggah harus berupa gambar (JPG, JPEG, PNG, GIF, SVG, atau WEBP).',
+            'foto.mimes' => 'Peringatan: Format gambar tidak sesuai ketentuan. Gunakan JPG, JPEG, PNG, GIF, SVG, atau WEBP.',
+            'foto.max' => 'Peringatan: Ukuran gambar melebihi ketentuan maksimal 20 MB.',
+            'foto.uploaded' => 'Peringatan: Gambar gagal diunggah karena ukuran file melebihi batas ketentuan (Maks. 20 MB).',
+            'foto.*.required' => 'Foto wajib diunggah.',
+            'foto.*.image' => 'Peringatan: Setiap file yang diunggah harus berupa gambar (JPG, JPEG, PNG, GIF, SVG, atau WEBP).',
+            'foto.*.mimes' => 'Peringatan: Format gambar tidak sesuai ketentuan. Gunakan JPG, JPEG, PNG, GIF, SVG, atau WEBP.',
+            'foto.*.max' => 'Peringatan: Ukuran gambar melebihi ketentuan maksimal 20 MB per file.',
+            'foto.*.uploaded' => 'Peringatan: Gambar gagal diunggah karena ukuran file melebihi batas ketentuan (Maks. 20 MB).',
             'judul.max' => 'Judul maksimal 255 karakter.',
             'kategori.required' => 'Kategori galeri wajib dipilih.',
         ];

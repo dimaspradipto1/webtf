@@ -124,8 +124,9 @@
                         <input type="file"
                                id="foto"
                                name="foto"
+                               data-max-mb="20"
                                class="form-control @error('foto') is-invalid @enderror"
-                               accept="image/jpg,image/jpeg,image/png,image/webp"
+                               accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.JPG,.JPEG,.PNG,.WEBP"
                                onchange="previewFoto(this)">
                         <div class="form-text">
                             <i class="bi bi-info-circle me-1"></i>
