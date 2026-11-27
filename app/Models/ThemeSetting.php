@@ -26,6 +26,16 @@ class ThemeSetting extends Model
         'header_logo',
         'header_title',
         'header_subtitle',
+        'mobile_panel_bg_color',
+        'mobile_panel_border_color',
+        'mobile_item_bg_color',
+        'mobile_item_text_color',
+        'mobile_active_bg_color',
+        'mobile_active_text_color',
+        'mobile_dropdown_bg_color',
+        'mobile_dropdown_text_color',
+        'mobile_hamburger_bg_color',
+        'mobile_hamburger_icon_color',
         'topbar_bg_color',
         'topbar_text_color',
         'topbar_social_bg_color',
@@ -206,6 +216,27 @@ class ThemeSetting extends Model
                         }
                         if (!Schema::hasColumn('theme_settings', 'header_lang_text_color')) {
                             $table->string('header_lang_text_color')->nullable()->default('#ffffff')->after('header_lang_bg_color');
+                        }
+                    });
+                }
+                if (!Schema::hasColumn('theme_settings', 'mobile_item_bg_color')) {
+                    Schema::table('theme_settings', function (Blueprint $table) {
+                        $mobileCols = [
+                            'mobile_panel_bg_color' => '#f9dc4b',
+                            'mobile_panel_border_color' => '#000000',
+                            'mobile_item_bg_color' => '#ffffff',
+                            'mobile_item_text_color' => '#000000',
+                            'mobile_active_bg_color' => '#000000',
+                            'mobile_active_text_color' => '#ffffff',
+                            'mobile_dropdown_bg_color' => '#ffffff',
+                            'mobile_dropdown_text_color' => '#000000',
+                            'mobile_hamburger_bg_color' => '#ffffff',
+                            'mobile_hamburger_icon_color' => '#000000',
+                        ];
+                        foreach ($mobileCols as $col => $def) {
+                            if (!Schema::hasColumn('theme_settings', $col)) {
+                                $table->string($col, 30)->nullable()->default($def);
+                            }
                         }
                     });
                 }

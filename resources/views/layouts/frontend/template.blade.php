@@ -92,6 +92,17 @@
     $thFtrLinkHov = $themeSetting?->footer_link_hover_color ?: '#f9dc4b';
     $thFtrSocBg = $themeSetting?->footer_social_bg_color ?: '#f9dc4b';
     $thFtrSocTxt = $themeSetting?->footer_social_text_color ?: '#000000';
+
+    $thMobPanelBg = $themeSetting?->mobile_panel_bg_color ?: $thHdrBg;
+    $thMobPanelBorder = $themeSetting?->mobile_panel_border_color ?: '#000000';
+    $thMobItemBg = $themeSetting?->mobile_item_bg_color ?: '#ffffff';
+    $thMobItemTxt = $themeSetting?->mobile_item_text_color ?: '#000000';
+    $thMobActBg = $themeSetting?->mobile_active_bg_color ?: $thHdrActBg;
+    $thMobActTxt = $themeSetting?->mobile_active_text_color ?: $thHdrActTxt;
+    $thMobDdBg = $themeSetting?->mobile_dropdown_bg_color ?: '#ffffff';
+    $thMobDdTxt = $themeSetting?->mobile_dropdown_text_color ?: '#000000';
+    $thMobHamBg = $themeSetting?->mobile_hamburger_bg_color ?: '#ffffff';
+    $thMobHamIcon = $themeSetting?->mobile_hamburger_icon_color ?: '#000000';
   @endphp
   <style id="dynamic-theme-styles">
     html, body {
@@ -110,6 +121,16 @@
       --hdr-lang-bg: {{ $thHdrLangBg }};
       --hdr-lang-text: {{ $thHdrLangTxt }};
       --hdr-shadow: {{ $thHdrShadow }};
+      --mob-panel-bg: {{ $thMobPanelBg }};
+      --mob-panel-border: {{ $thMobPanelBorder }};
+      --mob-item-bg: {{ $thMobItemBg }};
+      --mob-item-text: {{ $thMobItemTxt }};
+      --mob-act-bg: {{ $thMobActBg }};
+      --mob-act-text: {{ $thMobActTxt }};
+      --mob-dd-bg: {{ $thMobDdBg }};
+      --mob-dd-text: {{ $thMobDdTxt }};
+      --mob-ham-bg: {{ $thMobHamBg }};
+      --mob-ham-icon: {{ $thMobHamIcon }};
       --topbar-custom-bg: {{ $thTopBg }};
       --topbar-custom-text: {{ $thTopTxt }};
       --topbar-soc-bg: {{ $thTopSocBg }};
@@ -165,6 +186,71 @@
     .show > .nav-link-custom:not(.uis-lang-toggle) {
       background: var(--hdr-act-bg) !important;
       color: var(--hdr-act-text) !important;
+    }
+    /* Kustomisasi Warna Menu Mobile & Tablet (< 1200px) */
+    @media (max-width: 1199.98px) {
+      .navbar-main .navbar-toggler {
+        background: var(--mob-ham-bg) !important;
+        border: 2px solid var(--mob-panel-border) !important;
+        border-radius: 12px !important;
+        padding: 6px 10px !important;
+      }
+      .navbar-main .navbar-toggler-icon {
+        background-image: none !important;
+        position: relative;
+        width: 22px;
+        height: 16px;
+        display: inline-block;
+        border-top: 2px solid var(--mob-ham-icon) !important;
+        border-bottom: 2px solid var(--mob-ham-icon) !important;
+      }
+      .navbar-main .navbar-toggler-icon::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 2px;
+        background: var(--mob-ham-icon) !important;
+      }
+      .navbar-main .navbar-collapse {
+        background: var(--mob-panel-bg) !important;
+        border: 2px solid var(--mob-panel-border) !important;
+      }
+      .navbar-main .nav-link-custom:not(.uis-lang-toggle) {
+        background: var(--mob-item-bg) !important;
+        color: var(--mob-item-text) !important;
+        border: 1.5px solid var(--mob-panel-border) !important;
+      }
+      .navbar-main .nav-link-custom:not(.uis-lang-toggle) i {
+        color: var(--mob-item-text) !important;
+      }
+      .navbar-main .nav-link-custom:not(.uis-lang-toggle):hover,
+      .navbar-main .nav-link-custom:not(.uis-lang-toggle).active,
+      .navbar-main .show > .nav-link-custom:not(.uis-lang-toggle) {
+        background: var(--mob-act-bg) !important;
+        color: var(--mob-act-text) !important;
+        border-color: var(--mob-act-bg) !important;
+      }
+      .navbar-main .nav-link-custom:not(.uis-lang-toggle):hover i,
+      .navbar-main .nav-link-custom:not(.uis-lang-toggle).active i,
+      .navbar-main .show > .nav-link-custom:not(.uis-lang-toggle) i {
+        color: var(--mob-act-text) !important;
+      }
+      .navbar-main .dropdown-menu-custom {
+        background: var(--mob-dd-bg) !important;
+        border-color: var(--mob-panel-border) !important;
+      }
+      .navbar-main .dropdown-item-custom {
+        background: var(--mob-dd-bg) !important;
+        color: var(--mob-dd-text) !important;
+      }
+      .navbar-main .dropdown-item-custom:hover,
+      .navbar-main .dropdown-item-custom.active {
+        background: var(--mob-act-bg) !important;
+        color: var(--mob-act-text) !important;
+      }
     }
     .btn-portal-nav {
       background: var(--hdr-log-bg) !important;

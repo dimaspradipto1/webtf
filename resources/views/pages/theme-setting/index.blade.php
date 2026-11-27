@@ -870,6 +870,173 @@
         </div>
 
       </div>
+
+      <!-- 4. PENGATURAN WARNA TAMPILAN MOBILE & TABLET (Layar < 1200px) -->
+      @php
+        $mobPanelBg = old('mobile_panel_bg_color', $setting->mobile_panel_bg_color ?: '#f9dc4b');
+        $mobPanelBorder = old('mobile_panel_border_color', $setting->mobile_panel_border_color ?: '#000000');
+        $mobItemBg = old('mobile_item_bg_color', $setting->mobile_item_bg_color ?: '#ffffff');
+        $mobItemTxt = old('mobile_item_text_color', $setting->mobile_item_text_color ?: '#000000');
+        $mobActBg = old('mobile_active_bg_color', $setting->mobile_active_bg_color ?: '#000000');
+        $mobActTxt = old('mobile_active_text_color', $setting->mobile_active_text_color ?: '#ffffff');
+        $mobDdBg = old('mobile_dropdown_bg_color', $setting->mobile_dropdown_bg_color ?: '#ffffff');
+        $mobDdTxt = old('mobile_dropdown_text_color', $setting->mobile_dropdown_text_color ?: '#000000');
+        $mobHamBg = old('mobile_hamburger_bg_color', $setting->mobile_hamburger_bg_color ?: '#ffffff');
+        $mobHamIcon = old('mobile_hamburger_icon_color', $setting->mobile_hamburger_icon_color ?: '#000000');
+      @endphp
+      <div class="card shadow-sm border-0 mt-4" style="border-radius: 16px;">
+        <div class="card-header bg-white py-3 border-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div>
+            <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+              <i class="bi bi-phone-fill text-primary"></i> Kustomisasi Warna Menu Mobile & Tablet (Layar &lt; 1200px)
+            </h6>
+            <p class="text-muted small mb-0">Atur warna panel menu lipat (hamburger), kotak menu normal, menu aktif, dan submenu pada layar HP & Tablet agar selalu kontras dan terbaca jelas</p>
+          </div>
+          <span class="badge bg-dark text-warning px-3 py-2" style="font-size: 11px; border-radius: 8px;">
+            <i class="bi bi-tablet-landscape me-1"></i> Responsif Mobile & Tablet
+          </span>
+        </div>
+        <div class="card-body pt-0">
+          <div class="row g-4 align-items-start">
+            {{-- Kolom Kiri: Kontrol Color Picker Mobile & Tablet --}}
+            <div class="col-lg-7">
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Bg Panel Menu Mobile/Tablet</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_panel_bg_color" name="mobile_panel_bg_color" value="{{ $mobPanelBg }}" oninput="syncColor(this, 'text_mobile_panel_bg_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_panel_bg_color" value="{{ $mobPanelBg }}" oninput="syncColorFromText(this, 'input_mobile_panel_bg_color')">
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Garis Tepi (Border) Panel & Item</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_panel_border_color" name="mobile_panel_border_color" value="{{ $mobPanelBorder }}" oninput="syncColor(this, 'text_mobile_panel_border_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_panel_border_color" value="{{ $mobPanelBorder }}" oninput="syncColorFromText(this, 'input_mobile_panel_border_color')">
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Bg Item Menu Normal (Mobile)</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_item_bg_color" name="mobile_item_bg_color" value="{{ $mobItemBg }}" oninput="syncColor(this, 'text_mobile_item_bg_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_item_bg_color" value="{{ $mobItemBg }}" oninput="syncColorFromText(this, 'input_mobile_item_bg_color')">
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Teks Item Menu Normal (Mobile)</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_item_text_color" name="mobile_item_text_color" value="{{ $mobItemTxt }}" oninput="syncColor(this, 'text_mobile_item_text_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_item_text_color" value="{{ $mobItemTxt }}" oninput="syncColorFromText(this, 'input_mobile_item_text_color')">
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Bg Item Menu Aktif (Mobile)</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_active_bg_color" name="mobile_active_bg_color" value="{{ $mobActBg }}" oninput="syncColor(this, 'text_mobile_active_bg_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_active_bg_color" value="{{ $mobActBg }}" oninput="syncColorFromText(this, 'input_mobile_active_bg_color')">
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Teks Item Menu Aktif (Mobile)</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_active_text_color" name="mobile_active_text_color" value="{{ $mobActTxt }}" oninput="syncColor(this, 'text_mobile_active_text_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_active_text_color" value="{{ $mobActTxt }}" oninput="syncColorFromText(this, 'input_mobile_active_text_color')">
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Bg Submenu Dropdown (Mobile)</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_dropdown_bg_color" name="mobile_dropdown_bg_color" value="{{ $mobDdBg }}" oninput="syncColor(this, 'text_mobile_dropdown_bg_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_dropdown_bg_color" value="{{ $mobDdBg }}" oninput="syncColorFromText(this, 'input_mobile_dropdown_bg_color')">
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Teks Submenu Dropdown (Mobile)</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_dropdown_text_color" name="mobile_dropdown_text_color" value="{{ $mobDdTxt }}" oninput="syncColor(this, 'text_mobile_dropdown_text_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_dropdown_text_color" value="{{ $mobDdTxt }}" oninput="syncColorFromText(this, 'input_mobile_dropdown_text_color')">
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Bg Tombol Hamburger (☰)</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_hamburger_bg_color" name="mobile_hamburger_bg_color" value="{{ $mobHamBg }}" oninput="syncColor(this, 'text_mobile_hamburger_bg_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_hamburger_bg_color" value="{{ $mobHamBg }}" oninput="syncColorFromText(this, 'input_mobile_hamburger_bg_color')">
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold small text-dark mb-1">Warna Garis Ikon Hamburger (☰)</label>
+                  <div class="color-picker-box">
+                    <input type="color" class="color-input-native" id="input_mobile_hamburger_icon_color" name="mobile_hamburger_icon_color" value="{{ $mobHamIcon }}" oninput="syncColor(this, 'text_mobile_hamburger_icon_color')">
+                    <input type="text" class="form-control form-control-sm border-0 bg-transparent fw-bold" id="text_mobile_hamburger_icon_color" value="{{ $mobHamIcon }}" oninput="syncColorFromText(this, 'input_mobile_hamburger_icon_color')">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {{-- Kolom Kanan: Live Mockup Layar Mobile & Tablet --}}
+            <div class="col-lg-5">
+              <div class="p-3 rounded-4 border" style="background: #0f172a;">
+                <div class="d-flex align-items-center justify-content-between mb-2 px-1">
+                  <span class="text-white-50 fw-bold" style="font-size: 11px;"><i class="bi bi-phone me-1 text-warning"></i>LIVE PREVIEW MOBILE / TABLET</span>
+                  <span class="badge bg-success-subtle text-success" style="font-size: 10px;">Kontras Terjamin</span>
+                </div>
+                <div id="mockupMobileShell" class="p-3 rounded-3" style="background: {{ $setting->header_bg_color ?: '#f9dc4b' }};">
+                  {{-- Baris Atas Mobile Header --}}
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <img src="{{ $setting->logo_url }}" alt="Logo" style="width: 30px; height: 30px; object-fit: contain;">
+                      <div>
+                        <div id="mockupMobileBrandTitle" class="fw-bold" style="font-size: 11.5px; line-height: 1.1; color: {{ $setting->header_text_color ?: '#000000' }};">{{ $setting->header_title ?: 'TEKNIK INFORMATIKA' }}</div>
+                        <div id="mockupMobileBrandSub" style="font-size: 9.5px; color: {{ $setting->header_text_color ?: '#000000' }}; opacity: 0.85;">{{ $setting->header_subtitle ?: 'Fakultas Sains dan Teknologi' }}</div>
+                      </div>
+                    </div>
+                    <div id="mockupMobileHamburger" class="d-flex flex-column justify-content-center align-items-center" style="width: 34px; height: 30px; border-radius: 8px; background: {{ $mobHamBg }}; border: 2px solid {{ $mobPanelBorder }}; gap: 3px;">
+                      <span class="mob-ham-line" style="width: 16px; height: 2px; background: {{ $mobHamIcon }}; display: block;"></span>
+                      <span class="mob-ham-line" style="width: 16px; height: 2px; background: {{ $mobHamIcon }}; display: block;"></span>
+                      <span class="mob-ham-line" style="width: 16px; height: 2px; background: {{ $mobHamIcon }}; display: block;"></span>
+                    </div>
+                  </div>
+
+                  {{-- Panel Collapse Mobile --}}
+                  <div id="mockupMobilePanel" class="p-2 rounded-3" style="background: {{ $mobPanelBg }}; border: 2px solid {{ $mobPanelBorder }};">
+                    <div id="mockupMobileActiveItem" class="px-3 py-2 rounded-2 fw-bold mb-1 d-flex justify-content-between align-items-center" style="font-size: 12px; background: {{ $mobActBg }}; color: {{ $mobActTxt }};">
+                      <span>Beranda</span>
+                    </div>
+                    <div class="mockup-mobile-normal-item px-3 py-2 rounded-2 fw-bold mb-1 d-flex justify-content-between align-items-center" style="font-size: 12px; background: {{ $mobItemBg }}; color: {{ $mobItemTxt }}; border: 1.5px solid {{ $mobPanelBorder }};">
+                      <span>Profil</span>
+                      <i class="bi bi-chevron-down" style="font-size: 10px;"></i>
+                    </div>
+                    <div id="mockupMobileDropdown" class="ms-2 mb-1 p-2 rounded-2" style="background: {{ $mobDdBg }}; color: {{ $mobDdTxt }}; border: 1px solid {{ $mobPanelBorder }}; font-size: 11px;">
+                      <div class="py-1 px-2 fw-semibold">• Sambutan Kaprodi TF</div>
+                      <div class="py-1 px-2 fw-semibold">• Visi Misi &amp; Tujuan TF</div>
+                    </div>
+                    <div class="mockup-mobile-normal-item px-3 py-2 rounded-2 fw-bold mb-1 d-flex justify-content-between align-items-center" style="font-size: 12px; background: {{ $mobItemBg }}; color: {{ $mobItemTxt }}; border: 1.5px solid {{ $mobPanelBorder }};">
+                      <span>Akademik</span>
+                      <i class="bi bi-chevron-down" style="font-size: 10px;"></i>
+                    </div>
+                    <div class="mockup-mobile-normal-item px-3 py-2 rounded-2 fw-bold" style="font-size: 12px; background: {{ $mobItemBg }}; color: {{ $mobItemTxt }}; border: 1.5px solid {{ $mobPanelBorder }};">
+                      <span>Dosen</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ─────────────────────────────────────────────────────────────
@@ -1361,6 +1528,18 @@ function applyPreset(bg, text, actBg, actText, logBg, logText, topBg, topText, f
   if (ftrSocBg) setFieldColor('footer_social_bg_color', ftrSocBg);
   if (ftrSocTxt) setFieldColor('footer_social_text_color', ftrSocTxt);
 
+  // Sinkronkan juga warna mobile & tablet dengan preset yang dipilih
+  setFieldColor('mobile_panel_bg_color', bg);
+  setFieldColor('mobile_panel_border_color', actBg);
+  setFieldColor('mobile_item_bg_color', '#ffffff');
+  setFieldColor('mobile_item_text_color', '#000000');
+  setFieldColor('mobile_active_bg_color', actBg);
+  setFieldColor('mobile_active_text_color', actText);
+  setFieldColor('mobile_dropdown_bg_color', '#ffffff');
+  setFieldColor('mobile_dropdown_text_color', '#000000');
+  setFieldColor('mobile_hamburger_bg_color', '#ffffff');
+  setFieldColor('mobile_hamburger_icon_color', '#000000');
+
   const shadowInput = document.getElementById('input_header_shadow_color');
   if (shadowInput) shadowInput.value = bg;
   refreshPreview();
@@ -1505,6 +1684,55 @@ function refreshPreview() {
       soc.style.backgroundColor = ftrSocBg;
       soc.style.color = ftrSocTxt;
     }
+  }
+
+  // 3. Mobile & Tablet Live Preview Values
+  const mobPanelBg = document.getElementById('input_mobile_panel_bg_color')?.value || bg;
+  const mobPanelBorder = document.getElementById('input_mobile_panel_border_color')?.value || '#000000';
+  const mobItemBg = document.getElementById('input_mobile_item_bg_color')?.value || '#ffffff';
+  const mobItemTxt = document.getElementById('input_mobile_item_text_color')?.value || '#000000';
+  const mobActBg = document.getElementById('input_mobile_active_bg_color')?.value || actBg;
+  const mobActTxt = document.getElementById('input_mobile_active_text_color')?.value || actText;
+  const mobDdBg = document.getElementById('input_mobile_dropdown_bg_color')?.value || '#ffffff';
+  const mobDdTxt = document.getElementById('input_mobile_dropdown_text_color')?.value || '#000000';
+  const mobHamBg = document.getElementById('input_mobile_hamburger_bg_color')?.value || '#ffffff';
+  const mobHamIcon = document.getElementById('input_mobile_hamburger_icon_color')?.value || '#000000';
+
+  const mobShell = document.getElementById('mockupMobileShell');
+  const mobBrandTitle = document.getElementById('mockupMobileBrandTitle');
+  const mobBrandSub = document.getElementById('mockupMobileBrandSub');
+  const mobHam = document.getElementById('mockupMobileHamburger');
+  const mobPanel = document.getElementById('mockupMobilePanel');
+  const mobActItem = document.getElementById('mockupMobileActiveItem');
+  const mobDd = document.getElementById('mockupMobileDropdown');
+
+  if (mobShell) mobShell.style.backgroundColor = bg;
+  if (mobBrandTitle) mobBrandTitle.style.color = text;
+  if (mobBrandSub) mobBrandSub.style.color = text;
+  if (mobHam) {
+    mobHam.style.backgroundColor = mobHamBg;
+    mobHam.style.borderColor = mobPanelBorder;
+    mobHam.querySelectorAll('.mob-ham-line').forEach(function (l) {
+      l.style.backgroundColor = mobHamIcon;
+    });
+  }
+  if (mobPanel) {
+    mobPanel.style.backgroundColor = mobPanelBg;
+    mobPanel.style.borderColor = mobPanelBorder;
+  }
+  if (mobActItem) {
+    mobActItem.style.backgroundColor = mobActBg;
+    mobActItem.style.color = mobActTxt;
+  }
+  document.querySelectorAll('.mockup-mobile-normal-item').forEach(function (el) {
+    el.style.backgroundColor = mobItemBg;
+    el.style.color = mobItemTxt;
+    el.style.borderColor = mobPanelBorder;
+  });
+  if (mobDd) {
+    mobDd.style.backgroundColor = mobDdBg;
+    mobDd.style.color = mobDdTxt;
+    mobDd.style.borderColor = mobPanelBorder;
   }
 }
 

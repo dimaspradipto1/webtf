@@ -42,6 +42,16 @@ class ThemeSettingController extends Controller
             'header_lang_text_color' => 'nullable|string|max:30',
             'header_shadow_color' => 'nullable|string|max:30',
             'header_is_sticky' => 'nullable',
+            'mobile_panel_bg_color' => 'nullable|string|max:30',
+            'mobile_panel_border_color' => 'nullable|string|max:30',
+            'mobile_item_bg_color' => 'nullable|string|max:30',
+            'mobile_item_text_color' => 'nullable|string|max:30',
+            'mobile_active_bg_color' => 'nullable|string|max:30',
+            'mobile_active_text_color' => 'nullable|string|max:30',
+            'mobile_dropdown_bg_color' => 'nullable|string|max:30',
+            'mobile_dropdown_text_color' => 'nullable|string|max:30',
+            'mobile_hamburger_bg_color' => 'nullable|string|max:30',
+            'mobile_hamburger_icon_color' => 'nullable|string|max:30',
             'topbar_bg_color' => 'required|string|max:30',
             'topbar_text_color' => 'required|string|max:30',
             'topbar_social_bg_color' => 'nullable|string|max:30',
@@ -165,6 +175,24 @@ class ThemeSettingController extends Controller
             $updateData['header_lang_text_color'] = !empty($validated['header_lang_text_color']) ? $validated['header_lang_text_color'] : '#ffffff';
         }
 
+        $mobileDefaults = [
+            'mobile_panel_bg_color' => '#f9dc4b',
+            'mobile_panel_border_color' => '#000000',
+            'mobile_item_bg_color' => '#ffffff',
+            'mobile_item_text_color' => '#000000',
+            'mobile_active_bg_color' => '#000000',
+            'mobile_active_text_color' => '#ffffff',
+            'mobile_dropdown_bg_color' => '#ffffff',
+            'mobile_dropdown_text_color' => '#000000',
+            'mobile_hamburger_bg_color' => '#ffffff',
+            'mobile_hamburger_icon_color' => '#000000',
+        ];
+        foreach ($mobileDefaults as $col => $def) {
+            if (Schema::hasColumn('theme_settings', $col)) {
+                $updateData[$col] = !empty($validated[$col]) ? $validated[$col] : $def;
+            }
+        }
+
         $setting->update($updateData);
 
         AppServiceProvider::recordContentUpdate();
@@ -221,6 +249,23 @@ class ThemeSettingController extends Controller
         }
         if (Schema::hasColumn('theme_settings', 'header_lang_text_color')) {
             $resetData['header_lang_text_color'] = '#ffffff';
+        }
+        $mobileDefaults = [
+            'mobile_panel_bg_color' => '#f9dc4b',
+            'mobile_panel_border_color' => '#000000',
+            'mobile_item_bg_color' => '#ffffff',
+            'mobile_item_text_color' => '#000000',
+            'mobile_active_bg_color' => '#000000',
+            'mobile_active_text_color' => '#ffffff',
+            'mobile_dropdown_bg_color' => '#ffffff',
+            'mobile_dropdown_text_color' => '#000000',
+            'mobile_hamburger_bg_color' => '#ffffff',
+            'mobile_hamburger_icon_color' => '#000000',
+        ];
+        foreach ($mobileDefaults as $col => $def) {
+            if (Schema::hasColumn('theme_settings', $col)) {
+                $resetData[$col] = $def;
+            }
         }
         $setting->update($resetData);
 
