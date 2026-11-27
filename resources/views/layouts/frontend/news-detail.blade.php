@@ -205,16 +205,6 @@
           </div>
         </div>
 
-        {{-- Banner PMB Mini --}}
-        <div class="sidebar-box text-white" style="background: var(--obsidian-dark); border: 2px solid var(--uis-green);">
-          <span class="badge mb-2" style="background: var(--uis-yellow); color:#000000; font-weight:800;">PMB 2026/2027</span>
-          <h5 class="fw-bold mb-2">Ingin Kuliah di Teknik Informatika?</h5>
-          <p class="text-white-50 small mb-3">Tersedia Fakultas Teknik, Fakultas Ekonomi & Bisnis, Fakultas Ilmu Kesehatan, dan Program Pascasarjana (S2).</p>
-          <a href="{{ route('homepage.kontak') }}" class="btn-primary-hero w-100 justify-content-center" style="font-size:13px; padding:9px 14px;">
-            Daftar Sekarang <i class="bi bi-arrow-right"></i>
-          </a>
-        </div>
-
       </div>
 
     </div>
