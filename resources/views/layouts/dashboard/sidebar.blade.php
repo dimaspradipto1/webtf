@@ -242,7 +242,7 @@
             <ul id="pmb-nav" class="nav-content collapse {{ $isPmbNavActive ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
               <li>
                 <a href="{{ route('akademik.portal.edit', 'pendaftaran-pmb') }}" class="{{ request()->route('tipe') === 'pendaftaran-pmb' ? 'active' : '' }}">
-                  <i class="bi bi-circle"></i><span>Pendaftaran PMB</span>
+                  <i class="bi bi-circle"></i><span>Pendaftaran PMB (Link URL)</span>
                 </a>
               </li>
               <li>

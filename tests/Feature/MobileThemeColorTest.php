@@ -65,4 +65,23 @@ class MobileThemeColorTest extends TestCase
             $setting->update($backup);
         }
     }
+
+    public function test_pendaftaran_pmb_is_link_only_in_admin_and_frontend(): void
+    {
+        $admin = $this->getAdmin();
+
+        // Admin edit page for pendaftaran-pmb shows the link-only form
+        $this->actingAs($admin)->get(route('akademik.portal.edit', 'pendaftaran-pmb'))
+            ->assertStatus(200)
+            ->assertSee('Link URL Pendaftaran Mahasiswa Baru (PMB)')
+            ->assertSee('Simpan Link Pendaftaran PMB')
+            ->assertDontSee('File Dokumen Unduhan (PDF / DOC)');
+
+        // Visiting /portal/pendaftaran-pmb redirects directly to the PMB URL
+        $item = \App\Http\Controllers\AkademikController::getOrCreateItem('pendaftaran-pmb');
+        $expectedUrl = !empty($item->link_url) ? $item->link_url : 'https://pmb.uis.ac.id';
+
+        $this->get(route('homepage.portal.page', 'pendaftaran-pmb'))
+            ->assertRedirect($expectedUrl);
+    }
 }

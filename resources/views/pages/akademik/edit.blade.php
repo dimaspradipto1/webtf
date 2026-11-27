@@ -899,9 +899,9 @@
             </div>
             @endif
 
-            @if(in_array($tipe, ['tracer-study', 'laminfokom', 'ban-pt']))
+            @if(in_array($tipe, ['tracer-study', 'laminfokom', 'ban-pt', 'pendaftaran-pmb']))
             <!-- ═══════════════════════════════════════════════════════════
-                 FORM KHUSUS LINK URL (TRACER STUDY, LAMINFOKOM, BAN-PT)
+                 FORM KHUSUS LINK URL (TRACER STUDY, LAMINFOKOM, BAN-PT, PENDAFTARAN PMB)
             ═══════════════════════════════════════════════════════════ -->
             @php
                 $urlConfig = [
@@ -937,6 +937,17 @@
                         'placeholder' => 'https://www.banpt.or.id',
                         'desc' => 'Masukkan tautan resmi BAN-PT atau direktori sertifikat akreditasi. Saat menu <strong>BAN-PT</strong> diklik di navbar (submenu Akreditasi), pengunjung akan langsung diarahkan ke link ini.',
                         'btn_text' => 'Simpan Link BAN-PT',
+                    ],
+                    'pendaftaran-pmb' => [
+                        'title' => 'Link URL Pendaftaran Mahasiswa Baru (PMB)',
+                        'icon' => 'bi-person-plus-fill text-primary',
+                        'badge' => 'Langsung ke Portal PMB',
+                        'badge_class' => 'bg-warning-subtle text-dark border border-warning-subtle',
+                        'label' => 'Tautan / Link Portal Pendaftaran PMB',
+                        'input_icon' => 'bi-pencil-square',
+                        'placeholder' => 'https://pmb.uis.ac.id',
+                        'desc' => 'Masukkan tautan portal resmi Pendaftaran Mahasiswa Baru (PMB). Saat menu <strong>Pendaftaran PMB</strong> diklik di navbar (submenu PMB), pengunjung akan langsung diarahkan ke link ini.',
+                        'btn_text' => 'Simpan Link Pendaftaran PMB',
                     ],
                 ];
                 $cfg = $urlConfig[$tipe];

@@ -282,9 +282,13 @@
           <a class="nav-link nav-link-custom dropdown-toggle {{ (request()->routeIs('homepage.portal.page*') && in_array(request()->route('slug'), ['pendaftaran-pmb', 'informasi-pmb', 'pengumuman-pmb'])) || request()->is('portal/pendaftaran-pmb') || request()->is('portal/informasi-pmb') || request()->is('portal/pengumuman-pmb') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             PMB <i class="bi bi-chevron-down ms-1" style="font-size: 10px;"></i>
           </a>
+          @php
+            $pendaftaranPmbItem = \App\Http\Controllers\AkademikController::getOrCreateItem('pendaftaran-pmb');
+            $pendaftaranPmbUrl = !empty($pendaftaranPmbItem->link_url) ? $pendaftaranPmbItem->link_url : 'https://pmb.uis.ac.id';
+          @endphp
           <ul class="dropdown-menu dropdown-menu-custom">
             <li>
-              <a class="dropdown-item dropdown-item-custom {{ request()->route('slug') === 'pendaftaran-pmb' ? 'active' : '' }}" href="{{ route('homepage.portal.page', 'pendaftaran-pmb') }}">
+              <a class="dropdown-item dropdown-item-custom" href="{{ $pendaftaranPmbUrl }}" target="_blank" rel="noopener noreferrer">
                 <i class="bi bi-pencil-square"></i> Pendaftaran PMB
               </a>
             </li>
