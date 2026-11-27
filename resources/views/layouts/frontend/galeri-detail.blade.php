@@ -1,45 +1,39 @@
 @extends('layouts.frontend.template')
 
-@php
-  $isHumas = ($gallery->kategori ?? '') === 'humas';
-@endphp
-
-@section('title', ($gallery->judul ?? 'Dokumentasi Visual') . ($isHumas ? ' — Galeri Humas UIS' : ' — Galeri Teknik Informatika'))
+@section('title', ($gallery->judul ?? 'Dokumentasi Visual') . ' — Galeri Teknik Informatika (UIS)')
 @section('meta_description', Str::limit(strip_tags($gallery->deskripsi ?? $gallery->judul), 160))
 
 @section('content')
+@php
+  $allUrls = $gallery->all_foto_urls;
+  $coverUrl = $allUrls[0] ?? null;
+  $fotoCount = max(1, count($allUrls));
+  $katLabel = $gallery->kategori_label;
+@endphp
+
 <!-- Header Hero -->
-<div class="detail-hero text-white" style="{{ $isHumas ? 'background: linear-gradient(135deg, #022e11 0%, #034b1c 55%, #000000 100%); border-bottom: 2px solid #f9dc4b;' : '' }}">
+<div class="detail-hero text-white">
   <div class="container">
     <div class="breadcrumb-custom mb-3">
       <a href="{{ route('homepage') }}"><i class="bi bi-house-door-fill me-1"></i>Beranda</a>
       <span>/</span>
-      @if($isHumas)
-        <a href="{{ route('homepage.humas') }}">Humas</a>
-        <span>/</span>
-        <a href="{{ route('homepage.galeri.humas') }}">Galeri Humas</a>
-      @else
-        <a href="{{ route('homepage.galeri') }}">Galeri Dokumentasi</a>
-      @endif
+      <a href="{{ route('homepage.galeri') }}">Galeri Dokumentasi</a>
       <span>/</span>
-      <span class="active">{{ Str::limit($gallery->judul ?? 'Detail Dokumentasi', 40) }}</span>
+      <span class="active">{{ Str::limit($gallery->judul ?? 'Detail Dokumentasi', 45) }}</span>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-      @if($isHumas)
-        <span class="badge px-3 py-2 rounded-pill font-weight-bold" style="background: rgba(249, 220, 75, 0.2); border: 1.5px solid #f9dc4b; color: #f9dc4b; font-size: 12.5px;">
-          <i class="bi bi-megaphone-fill me-1"></i> Dokumentasi Humas
-        </span>
-      @else
-        <span class="badge px-3 py-2 rounded-pill font-weight-bold" style="background: var(--uis-purple); color: white; font-size: 12.5px;">
-          <i class="bi bi-camera-fill me-1"></i> Dokumentasi Visual
-        </span>
-      @endif
+      <span class="badge px-3 py-2 rounded-pill fw-bold" style="background: #f9dc4b; color: #000000; font-size: 12.5px;">
+        <i class="bi bi-tag-fill me-1"></i> {{ $katLabel }}
+      </span>
       <span class="badge px-3 py-2 rounded-pill fw-semibold" style="background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; font-size: 12px;">
-        <i class="bi bi-calendar3 me-1"></i> {{ $gallery->created_at->translatedFormat('d F Y') }}
+        <i class="bi bi-calendar3 me-1"></i> {{ optional($gallery->created_at)->translatedFormat('d F Y') }}
+      </span>
+      <span class="badge px-3 py-2 rounded-pill fw-semibold" style="background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; font-size: 12px;">
+        <i class="bi bi-images me-1"></i> {{ $fotoCount }} Foto
       </span>
     </div>
     <h1 class="fw-bold mb-0 text-white" style="font-size: 32px; line-height: 1.35; letter-spacing: -0.5px;">
-      {{ $gallery->judul ?? ($isHumas ? 'Dokumentasi Kegiatan Humas UIS' : 'Dokumentasi Kegiatan Teknik Informatika') }}
+      {{ $gallery->judul ?? 'Dokumentasi Kegiatan Teknik Informatika' }}
     </h1>
   </div>
 </div>
@@ -48,17 +42,12 @@
   <div class="container py-3">
     <div class="row g-4 g-lg-5">
 
-      <!-- Kolom Kiri: Foto Utama & Deskripsi Rinci (col-lg-8) -->
+      <!-- Kolom Kiri: Foto Utama, Album Multi-Foto & Deskripsi Rinci (col-lg-8) -->
       <div class="col-lg-8" data-aos="fade-up">
-        
-        <!-- Foto Dokumentasi Utama & Album Multi-Foto -->
-        @php
-          $allUrls = $gallery->all_foto_urls;
-          $coverUrl = $allUrls[0] ?? null;
-        @endphp
+
         @if($coverUrl)
-          <div class="mb-3 text-center position-relative rounded-4 overflow-hidden shadow-sm border bg-white" style="background: #0f172a;">
-            <img id="mainGaleriDetailImg" src="{{ $coverUrl }}" alt="{{ $gallery->judul ?? 'Dokumentasi UIS' }}" class="galeri-img-main img-fluid" style="max-height: 520px; width: 100%; object-fit: contain;">
+          <div class="mb-3 text-center position-relative rounded-4 overflow-hidden shadow-sm border" style="background: #0f172a;">
+            <img id="mainGaleriDetailImg" src="{{ $coverUrl }}" alt="{{ $gallery->judul ?? 'Dokumentasi Teknik Informatika' }}" class="galeri-img-main img-fluid" style="max-height: 520px; width: 100%; object-fit: contain;">
             <a id="mainGaleriFullLink" href="{{ $coverUrl }}" target="_blank" class="btn btn-sm btn-dark position-absolute bottom-0 end-0 m-3 rounded-pill px-3 shadow" style="font-size: 12px; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2);">
               <i class="bi bi-arrows-fullscreen me-1"></i> Buka Ukuran Penuh
             </a>
@@ -86,7 +75,7 @@
         @else
           <div class="p-5 rounded-4 text-center text-white mb-4 shadow-sm" style="background: #0f172a;">
             <i class="bi bi-camera-fill" style="font-size: 64px; color: #f9dc4b;"></i>
-            <h4 class="fw-bold mt-2 mb-0">{{ $isHumas ? 'Dokumentasi Humas UIS' : 'Dokumentasi Teknik Informatika' }}</h4>
+            <h4 class="fw-bold mt-2 mb-0">Dokumentasi Teknik Informatika</h4>
           </div>
         @endif
 
@@ -96,7 +85,7 @@
             <div style="width: 38px; height: 38px; border-radius: 10px; background: #fef9c3; color: #000000; display: flex; align-items: center; justify-content: center; font-size: 18px;">
               <i class="bi bi-file-earmark-richtext-fill"></i>
             </div>
-            <h3 class="fw-bold mb-0 text-dark" style="font-size: 21px;"> Isi Post & Keterangan Kegiatan</h3>
+            <h3 class="fw-bold mb-0 text-dark" style="font-size: 21px;">Isi Post & Keterangan Kegiatan</h3>
           </div>
           <div class="divider-line mb-4" style="background: #f9dc4b;"></div>
 
@@ -110,25 +99,19 @@
             </div>
           @else
             <p class="text-muted mb-0">
-              Dokumentasi visual kegiatan dan publikasi resmi {{ $isHumas ? 'kehumasan' : 'sivitas akademika' }} Teknik Informatika (UIS).
+              Dokumentasi visual kegiatan dan publikasi resmi sivitas akademika Program Studi S1 Teknik Informatika — Fakultas Sains dan Teknologi.
             </p>
           @endif
 
           <!-- Footer Card: Back button & Share buttons -->
           <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-3">
-            @if($isHumas)
-              <a href="{{ route('homepage.galeri.humas') }}" class="btn btn-outline-success rounded-pill px-4 fw-semibold" style="font-size: 13.5px; border-width: 1.5px;">
-                <i class="bi bi-arrow-left me-1"></i> Kembali ke Galeri Humas
-              </a>
-            @else
-              <a href="{{ route('homepage.galeri') }}" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold" style="font-size: 13.5px; border-width: 1.5px;">
-                <i class="bi bi-arrow-left me-1"></i> Kembali ke Semua Galeri
-              </a>
-            @endif
+            <a href="{{ route('homepage.galeri') }}" class="btn btn-outline-dark rounded-pill px-4 fw-semibold" style="font-size: 13.5px; border-width: 1.5px;">
+              <i class="bi bi-arrow-left me-1"></i> Kembali ke Semua Galeri
+            </a>
 
             @php
               $shareUrl  = urlencode(url()->current());
-              $shareText = urlencode(($isHumas ? 'Dokumentasi Humas UIS: ' : 'Dokumentasi UIS: ') . ($gallery->judul ?? 'Dokumentasi Visual'));
+              $shareText = urlencode('Dokumentasi Teknik Informatika UIS: ' . ($gallery->judul ?? 'Dokumentasi Visual'));
             @endphp
             <div class="d-flex align-items-center gap-2">
               <span class="text-muted small fw-semibold">Bagikan:</span>
@@ -153,7 +136,7 @@
         <!-- Card Informasi Metadata -->
         <div class="info-badge-card mb-4">
           <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
-            <div style="width: 34px; height: 34px; border-radius: 10px; background: {{ $isHumas ? '#eaf7ee' : '#f3e8ff' }}; color: {{ $isHumas ? '#000000' : 'var(--uis-purple)' }}; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+            <div style="width: 34px; height: 34px; border-radius: 10px; background: #fef9c3; color: #000000; display: flex; align-items: center; justify-content: center; font-size: 16px;">
               <i class="bi bi-camera-reels-fill"></i>
             </div>
             <h5 class="fw-bold mb-0 text-dark" style="font-size: 16.5px;">Informasi Dokumentasi</h5>
@@ -162,26 +145,25 @@
           <div class="info-meta-row">
             <span class="info-meta-label">Kategori</span>
             <span class="info-meta-val">
-              @if($isHumas)
-                <span class="badge rounded-pill px-3 py-1" style="background: #eaf7ee; color: #000000; border: 1px solid #b7e4c7; font-size: 12px;">
-                  <i class="bi bi-megaphone-fill me-1"></i>Humas
-                </span>
-              @else
-                <span class="badge rounded-pill px-3 py-1" style="background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; font-size: 12px;">
-                  <i class="bi bi-building me-1"></i>Universitas
-                </span>
-              @endif
+              <span class="badge rounded-pill px-3 py-1" style="background: #000000; color: #f9dc4b; font-size: 12px;">
+                <i class="bi bi-tag-fill me-1"></i>{{ $katLabel }}
+              </span>
             </span>
           </div>
 
           <div class="info-meta-row">
-            <span class="info-meta-label">Unit Penerbit</span>
-            <span class="info-meta-val text-dark">{{ $isHumas ? 'Biro Humas & Promosi' : 'Teknik Informatika' }}</span>
+            <span class="info-meta-label">Program Studi</span>
+            <span class="info-meta-val text-dark fw-semibold">S1 Teknik Informatika</span>
+          </div>
+
+          <div class="info-meta-row">
+            <span class="info-meta-label">Jumlah Foto</span>
+            <span class="info-meta-val text-dark"><i class="bi bi-images me-1 text-muted"></i>{{ $fotoCount }} Foto</span>
           </div>
 
           <div class="info-meta-row">
             <span class="info-meta-label">Tanggal Terbit</span>
-            <span class="info-meta-val text-dark"><i class="bi bi-calendar-event me-1 text-muted"></i>{{ $gallery->created_at->translatedFormat('d F Y') }}</span>
+            <span class="info-meta-val text-dark"><i class="bi bi-calendar-event me-1 text-muted"></i>{{ optional($gallery->created_at)->translatedFormat('d F Y') }}</span>
           </div>
         </div>
 
@@ -190,28 +172,31 @@
           <div class="info-badge-card">
             <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
               <div class="d-flex align-items-center gap-2">
-                <div style="width: 34px; height: 34px; border-radius: 10px; background: {{ $isHumas ? '#eaf7ee' : '#f3e8ff' }}; color: {{ $isHumas ? '#000000' : 'var(--uis-purple)' }}; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                <div style="width: 34px; height: 34px; border-radius: 10px; background: #fef9c3; color: #000000; display: flex; align-items: center; justify-content: center; font-size: 16px;">
                   <i class="bi bi-images"></i>
                 </div>
-                <h5 class="fw-bold mb-0 text-dark" style="font-size: 16.5px;">{{ $isHumas ? 'Dokumentasi Humas Lain' : 'Dokumentasi Lainnya' }}</h5>
+                <h5 class="fw-bold mb-0 text-dark" style="font-size: 16.5px;">Dokumentasi Lainnya</h5>
               </div>
-              <a href="{{ $isHumas ? route('homepage.galeri.humas') : route('homepage.galeri') }}" class="small fw-semibold text-decoration-none" style="font-size: 12.5px; color: {{ $isHumas ? '#000000' : 'var(--uis-purple)' }};">Lihat Semua</a>
+              <a href="{{ route('homepage.galeri') }}" class="small fw-semibold text-decoration-none text-dark" style="font-size: 12.5px;">Lihat Semua →</a>
             </div>
 
             <div>
               @foreach($otherGalleries as $other)
-                <a href="{{ route('homepage.galeri.detail', $other->slug ?? $other->id) }}" class="other-galeri-item">
-                  @if(!empty($other->url))
-                    <img src="{{ asset('storage/' . $other->url) }}" alt="{{ $other->judul }}" class="other-galeri-img">
+                @php
+                  $otherCover = $other->cover_url;
+                @endphp
+                <a href="{{ route('homepage.galeri.detail', $other->slug ?: $other->id) }}" class="other-galeri-item">
+                  @if($otherCover)
+                    <img src="{{ $otherCover }}" alt="{{ $other->judul }}" class="other-galeri-img">
                   @else
-                    <div class="other-galeri-img d-flex align-items-center justify-content-center text-white" style="background: #000000;">
+                    <div class="other-galeri-img d-flex align-items-center justify-content-center text-dark" style="background: #fef9c3;">
                       <i class="bi bi-camera-fill small"></i>
                     </div>
                   @endif
                   <div class="d-flex flex-column justify-content-center">
                     <span class="other-galeri-title text-truncate-2" style="font-size: 13.5px; line-height: 1.4;">{{ Str::limit($other->judul, 48) }}</span>
                     <span class="text-muted small mt-1" style="font-size: 11.5px;">
-                      <i class="bi bi-calendar3 me-1"></i>{{ $other->created_at->translatedFormat('d M Y') }}
+                      <i class="bi bi-calendar3 me-1"></i>{{ optional($other->created_at)->translatedFormat('d M Y') }}
                     </span>
                   </div>
                 </a>
@@ -225,5 +210,4 @@
     </div><!-- End row -->
   </div><!-- End container -->
 </section>
-
 @endsection

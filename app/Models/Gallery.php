@@ -125,11 +125,31 @@ class Gallery extends Model
     }
 
     /**
-     * Label kategori yang rapi untuk tampilan kartu post.
+     * Label kategori yang rapi untuk tampilan kartu post & halaman detail.
      */
     public function getKategoriLabelAttribute(): string
     {
-        $kat = trim((string) ($this->kategori ?: 'universitas'));
+        $kat = trim((string) ($this->kategori ?: 'kegiatan-prodi'));
+        $lower = strtolower($kat);
+
+        if (in_array($lower, ['universitas', 'humas', ''], true)) {
+            return 'Kegiatan Prodi & Akademik';
+        }
+
+        try {
+            if (Schema::hasTable('categories')) {
+                $found = Category::where('type', 'galeri')
+                    ->where(function ($q) use ($kat, $lower) {
+                        $q->where('slug', $lower)->orWhere('name', $kat);
+                    })
+                    ->value('name');
+                if (!empty($found)) {
+                    return $found;
+                }
+            }
+        } catch (\Throwable $e) {
+            // Fallback ke format judul otomatis
+        }
 
         return ucwords(str_replace(['-', '_'], ' ', $kat));
     }

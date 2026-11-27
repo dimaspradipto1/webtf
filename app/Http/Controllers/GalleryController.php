@@ -56,7 +56,7 @@ class GalleryController extends Controller
 
         $createData = [
             'judul' => $judul,
-            'kategori' => $request->kategori ?? 'universitas',
+            'kategori' => $request->kategori ?? 'kegiatan-prodi',
             'deskripsi' => $request->deskripsi,
             'url' => $uploadedPaths[0] ?? null,
         ];
@@ -125,7 +125,7 @@ class GalleryController extends Controller
 
         $data = [
             'judul' => trim((string) ($request->judul ?: $gallery->judul ?: 'Dokumentasi Kegiatan Teknik Informatika')),
-            'kategori' => $request->kategori ?? 'universitas',
+            'kategori' => $request->kategori ?? 'kegiatan-prodi',
             'deskripsi' => $request->deskripsi,
             'url' => $currentPaths[0] ?? null,
         ];

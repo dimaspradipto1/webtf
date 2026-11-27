@@ -68,7 +68,11 @@
                             </a>
                         </div>
                         @php
-                            $selectedKat = old('kategori', $gallery->kategori ?? 'universitas');
+                            $rawKat = $gallery->kategori ?? 'kegiatan-prodi';
+                            if (in_array(strtolower($rawKat), ['universitas', 'humas'], true)) {
+                                $rawKat = 'kegiatan-prodi';
+                            }
+                            $selectedKat = old('kategori', $rawKat);
                             $galleryCategories = \App\Models\Category::getOptions('galeri');
                         @endphp
                         <select id="kategori"
@@ -81,7 +85,7 @@
                                 </option>
                             @endforeach
                         </select>
-                        <div class="form-text">Foto dengan kategori <strong>Humas</strong> akan otomatis tampil pada halaman Home Humas.</div>
+                        <div class="form-text">Pilih kategori dokumentasi kegiatan Program Studi S1 Teknik Informatika.</div>
                         @error('kategori')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

@@ -116,8 +116,11 @@ class Category extends Model
                 ['name' => 'Lainnya', 'slug' => 'lainnya', 'icon' => 'bi-folder', 'color' => '#6c757d'],
             ],
             'galeri' => [
-                ['name' => 'Universitas', 'slug' => 'universitas', 'icon' => 'bi-building', 'color' => '#0d6efd'],
-                ['name' => 'Humas', 'slug' => 'humas', 'icon' => 'bi-camera', 'color' => '#198754'],
+                ['name' => 'Kegiatan Prodi & Akademik', 'slug' => 'kegiatan-prodi', 'icon' => 'bi-mortarboard', 'color' => '#0d6efd'],
+                ['name' => 'Praktikum & Laboratorium', 'slug' => 'praktikum-laboratorium', 'icon' => 'bi-pc-display', 'color' => '#6610f2'],
+                ['name' => 'Seminar & Workshop', 'slug' => 'seminar-workshop', 'icon' => 'bi-easel2', 'color' => '#198754'],
+                ['name' => 'Kemahasiswaan & Prestasi', 'slug' => 'kemahasiswaan-prestasi', 'icon' => 'bi-trophy', 'color' => '#fd7e14'],
+                ['name' => 'Kunjungan & Kerja Sama Industri', 'slug' => 'kunjungan-industri', 'icon' => 'bi-buildings', 'color' => '#20c997'],
             ],
             'testimoni' => [
                 ['name' => 'Alumni', 'slug' => 'alumni', 'icon' => 'bi-mortarboard', 'color' => '#0d6efd'],
@@ -157,6 +160,9 @@ class Category extends Model
                     $table->index(['type', 'slug']);
                 });
             }
+
+            // Bersihkan kategori galeri warisan lama (Universitas / Humas) agar selalu sinkron dengan Teknik Informatika
+            static::where('type', 'galeri')->whereIn('slug', ['universitas', 'humas'])->delete();
 
             // Seed defaults dengan firstOrCreate agar preset selalu tersedia
             foreach (static::defaultPresets() as $type => $items) {
